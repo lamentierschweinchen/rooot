@@ -12,13 +12,11 @@ FROM node:22-slim
 
 WORKDIR /app
 
-# Root workspace manifests (tsx + typescript live at the repo root devDeps) and
-# the service's own manifest. Copy manifests first for layer-cached installs.
-COPY package.json package-lock.json* ./
-COPY services/stands/package.json services/stands/package.json
+# Copy the Stands manifest and lockfile first for a layer-cached install.
+COPY services/stands/package.json services/stands/package-lock.json ./services/stands/
 
 # Install the service's runtime deps (ws, playwright) + tsx to run TS directly.
-RUN npm install --prefix services/stands --omit=dev \
+RUN npm ci --prefix services/stands --omit=dev \
     && npm install -g tsx@4.22.4
 
 # Chromium for the mint's headless keepsake capture (mint/scarf-capture.ts re-renders the fan's
@@ -29,7 +27,8 @@ RUN cd /app/services/stands && npx playwright install --with-deps chromium
 # Source: the service, the frozen contracts it imports, and the base tsconfig.
 COPY contracts ./contracts
 COPY tsconfig.base.json ./tsconfig.base.json
-COPY services/stands ./services/stands
+COPY services/stands/src ./services/stands/src
+COPY services/stands/entrypoint.sh services/stands/tsconfig.json ./services/stands/
 
 ENV NODE_ENV=production
 ENV PORT=8080
