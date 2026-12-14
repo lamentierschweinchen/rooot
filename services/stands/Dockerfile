@@ -8,7 +8,7 @@
 #
 # Secrets (TXLINE token) are NEVER baked into the image — they arrive at runtime
 # via `fly secrets set` (see fly.toml header). Nothing here reads .secrets/.
-FROM node:22-slim
+FROM node:22.24.0-slim
 
 WORKDIR /app
 
